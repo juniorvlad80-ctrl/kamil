@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест Капчи</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .captcha-box {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .captcha-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .captcha-label {
+      font-weight: 600;
+      color: #495057;
+      font-size: 14px;
+    }
+
+    .captcha-refresh {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #495057;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .captcha-refresh:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    .captcha-question {
+      font-size: 24px;
+      font-weight: 700;
+      color: #212529;
+      text-align: center;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #495057;
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 18px;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 500;
+      display: none;
+    }
+
+    .result.success {
+      display: block;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .result.error {
+      display: block;
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .stats {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #6c757d;
+      margin-top: 4px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+
+    .api-input {
+      margin-bottom: 20px;
+    }
+
+    .api-input input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .api-input input:focus {
+      border-color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Тест Капчи</h1>
+    <p class="subtitle">Математическая капча для защиты от ботов</p>
+
+    <div class="api-input">
+      <label>API Base URL</label>
+      <input type="text" id="apiUrl" value="http://localhost:3000/api" placeholder="http://localhost:3000/api">
+    </div>
+
+    <div class="captcha-box">
+      <div class="captcha-header">
+        <span class="captcha-label">Решите пример:</span>
+        <button class="captcha-refresh" onclick="fetchCaptcha()">
+          <span>🔄</span> Обновить
+        </button>
+      </div>
+      <div id="captchaQuestion" class="captcha-question">Загрузка...</div>
+    </div>
+
+    <div class="input-group">
+      <label for="answer">Ваш ответ:</label>
+      <input type="text" id="answer" placeholder="Введите число" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" id="submitBtn" onclick="verifyCaptcha()">
+      Проверить
+    </button>
+
+    <div id="result" class="result"></div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="successCount">0</div>
+        <div class="stat-label">Успешно</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="failCount">0</div>
+        <div class="stat-label">Ошибки</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">Всего</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCaptchaId = null;
+    let successCount = 0;
+    let failCount = 0;
+
+    async function fetchCaptcha() {
+      const submitBtn = document.getElementById('submitBtn');
+      const questionEl = document.getElementById('captchaQuestion');
+      const apiUrl = document.getElementById('apiUrl').value;
+      
+      submitBtn.disabled = true;
+      questionEl.textContent = 'Загрузка...';
+      
+      try {
+        const response = await fetch(`${apiUrl}/captcha/generate`);
+        const data = await response.json();
+        
+        if (data.success) {
+          currentCaptchaId = data.data.id;
+          questionEl.textContent = data.data.question;
+        } else {
+          questionEl.textContent = 'Ошибка загрузки';
+        }
+      } catch (error) {
+        questionEl.textContent = 'Ошибка: ' + error.message;
+      }
+      
+      submitBtn.disabled = false;
+    }
+
+    async function verifyCaptcha() {
+      const answer = document.getElementById('answer').value.trim();
+      const resultEl = document.getElementById('result');
+      const apiUrl = document.getElementById('apiUrl').value;
+      
+      if (!answer) {
+        resultEl.className = 'result error';
+        resultEl.textContent = 'Введите ответ!';
+        return;
+      }
+
+      if (!currentCaptchaId) {
+        resultEl.className = 'result error';
+        resultEl.textContent = 'Сначала получите капчу!';
+        return;
+      }
+
+      try {
+        const response = await fetch(`${apiUrl}/captcha/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            id: currentCaptchaId,
+            answer: answer
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          resultEl.className = 'result success';
+          resultEl.textContent = '✓ Верно! Капча пройдена.';
+          successCount++;
+          setTimeout(() => {
+            fetchCaptcha();
+            document.getElementById('answer').value = '';
+            resultEl.style.display = 'none';
+          }, 1500);
+        } else {
+          resultEl.className = 'result error';
+          resultEl.textContent = '✗ Неверно! Попробуйте ещё раз.';
+          failCount++;
+        }
+      } catch (error) {
+        resultEl.className = 'result error';
+        resultEl.textContent = 'Ошибка: ' + error.message;
+      }
+
+      document.getElementById('successCount').textContent = successCount;
+      document.getElementById('failCount').textContent = failCount;
+      document.getElementById('totalCount').textContent = successCount + failCount;
+    }
+
+    document.getElementById('answer').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        verifyCaptcha();
+      }
+    });
+
+    fetchCaptcha();
+  </script>
+</body>
+</html>
